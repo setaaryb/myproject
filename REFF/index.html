@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Pengembalian Dana (Refund)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-rose-600 to-orange-500 flex items-center justify-center text-white shadow-md shadow-rose-500/20">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-bold text-slate-900 text-base sm:text-lg leading-tight">Portal Pengembalian Dana</h1>
+          <p class="text-[11px] text-slate-500 font-medium hidden sm:block">Manajemen & Status Pencairan Refund</p>
+        </div>
+      </div>
+
+      <!-- Admin Login Button -->
+      <div class="flex items-center gap-3">
+        <div id="admin-status" class="hidden items-center gap-2 px-3 py-1 rounded-lg bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-semibold">
+          <span>Mode Admin Aktif</span>
+          <button onclick="logoutAdmin()" class="text-rose-600 hover:underline ml-1">Keluar</button>
+        </div>
+        <button id="btn-login-admin" onclick="loginAdmin()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-3 py-1.5 rounded-lg border border-slate-200 transition">
+          🔐 Login Admin
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+
+    <!-- Toast Notification -->
+    <div id="alert-box" class="hidden fixed bottom-5 right-5 z-50 max-w-sm w-full p-4 rounded-xl shadow-lg border flex items-center gap-3 transition-all duration-300">
+      <div id="alert-icon"></div>
+      <p id="alert-msg" class="text-sm font-medium"></p>
+    </div>
+
+    <!-- Section Pengembalian -->
+    <section class="space-y-6">
+      <div class="grid lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Form Card (4 Cols) -->
+        <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
+          <div class="mb-5">
+            <span class="inline-block px-2.5 py-1 rounded-md bg-rose-50 text-rose-700 text-xs font-semibold mb-2">Form Refund</span>
+            <h2 class="text-lg font-bold text-slate-900">Ajukan Pengembalian</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Masukkan nama tim Anda dan pilih tim yang hadir.</p>
+          </div>
+
+          <form id="form-pengembalian" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Kapten</label>
+              <input type="text" id="r-nama-tim" required placeholder="Contoh: Seta Ganteng Banget" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Tim yang Hadir</label>
+              <select id="r-tim-hadir" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition">
+                <option value="">-- Pilih Tim yang Hadir --</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tujuan Pengembalian Dana</label>
+              <input type="text" id="r-rekening" required placeholder="08***** / Payment / a.n Pemilik" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition">
+            </div>
+
+            <button type="submit" class="w-full mt-2 bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white font-semibold py-2.5 px-4 rounded-xl text-sm shadow-sm shadow-rose-600/20 transition flex items-center justify-center gap-2">
+              <span>Kirim Pengajuan</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" /></svg>
+            </button>
+          </form>
+        </div>
+
+        <!-- Table Card (8 Cols) -->
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Riwayat Pengajuan Refund</h2>
+              <p class="text-xs text-slate-500">Pantau status pencairan dana pengembalian peserta.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="relative flex-1 sm:w-48">
+                <input type="text" onkeyup="filterTable('tbody-pengembalian', this.value)" placeholder="Cari tim..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-rose-500">
+                <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" /></svg>
+              </div>
+              <button onclick="loadPengembalian()" title="Muat Ulang Data" class="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-rose-600 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" /></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/80 border-b border-slate-100 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-3.5 px-4">ID Refund</th>
+                  <th class="py-3.5 px-4">Nama Tim</th>
+                  <th class="py-3.5 px-4">Tim yang Hadir</th>
+                  <th class="py-3.5 px-4">Tujuan</th>
+                  <th class="py-3.5 px-4">Status</th>
+                  <th class="py-3.5 px-4 text-right" id="th-aksi">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-pengembalian" class="divide-y divide-slate-100 text-sm">
+                <tr><td colspan="6" class="py-10 text-center text-slate-400 text-xs">Memuat data pengembalian...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200/60 bg-white py-5 mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-2">
+      <p>Sistem Pengembalian Dana Turnamen</p>
+      <p>Terhubung dengan Google Sheets API</p>
+    </div>
+  </footer>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby1Guppw6mhptFaQE0CU79oVUmytYaQzZKzA-mVrloX2Clcp6LXz5wqiUHSX3-czsfyEA/exec";
+    
+    let isAdmin = localStorage.getItem("isAdminLoggedIn") === "true";
+
+    const DAFTAR_TIM_HADIR = [
+      "CKPTW - 4199", "NEXORA - 7672", "ANTIBOXZ - 7571", "PLORES - 7265",
+      "ANTI SILENT - 0819", "DKK ALVIN - 50310", "STAK - 24008", "KMO - 2322",
+      "APOCALYPSE - 1896", "PASUKAN SENYAP - 0325", "MUGIWARA - 4944", "PACENI - 8524",
+      "STAR MENSION - 1213", "TIMUN ADUH' - 0755", "VASILIOS - 6466", "ANTI SILENT B - 500",
+      "TIM PREYOK - 2495", "OLOS PRIDE - 2997", "CURSED - 5099", "PARKER DKK - 127",
+      "IZIN KOMPE - 5498", "N4S - 6989", "BROKEN - 5447", "BUCOS ERA - 2884",
+      "GARLIT - 2868", "SAJU CS - 2161", "MK PRIDE - 5219", "IZIN HADI - 5029",
+      "MARGA129 - 307", "VENUS OLD"
+    ];
+
+    function populateTimHadir() {
+      const select = document.getElementById('r-tim-hadir');
+      DAFTAR_TIM_HADIR.forEach(tim => {
+        const opt = document.createElement('option');
+        opt.value = tim;
+        opt.textContent = tim;
+        select.appendChild(opt);
+      });
+    }
+
+    function updateAdminUI() {
+      const btnLogin = document.getElementById('btn-login-admin');
+      const badgeAdmin = document.getElementById('admin-status');
+      const thAksi = document.getElementById('th-aksi');
+
+      if (isAdmin) {
+        btnLogin.classList.add('hidden');
+        badgeAdmin.classList.remove('hidden');
+        badgeAdmin.classList.add('flex');
+        if(thAksi) thAksi.style.display = '';
+      } else {
+        btnLogin.classList.remove('hidden');
+        badgeAdmin.classList.remove('flex');
+        badgeAdmin.classList.add('hidden');
+        if(thAksi) thAksi.style.display = 'none';
+      }
+    }
+
+    async function loginAdmin() {
+      let user = prompt("Masukkan Username Admin:");
+      if (!user) return;
+      let pwd = prompt("Masukkan Password Admin:");
+      if (!pwd) return;
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: "loginAdmin",
+            username: user,
+            password: pwd
+          })
+        });
+        const json = await res.json();
+        
+        if (json.status === 'success') {
+          localStorage.setItem("isAdminLoggedIn", "true");
+          isAdmin = true;
+          updateAdminUI();
+          loadPengembalian();
+          showAlert("Berhasil masuk sebagai Admin!", true);
+        } else {
+          showAlert(json.message, false);
+        }
+      } catch (err) {
+        showAlert("Gagal melakukan verifikasi login.", false);
+      }
+    }
+
+    function logoutAdmin() {
+      localStorage.removeItem("isAdminLoggedIn");
+      isAdmin = false;
+      updateAdminUI();
+      loadPengembalian();
+      showAlert("Keluar dari Mode Admin.", true);
+    }
+
+    function showAlert(msg, isSuccess = true) {
+      const box = document.getElementById('alert-box');
+      const icon = document.getElementById('alert-icon');
+      const text = document.getElementById('alert-msg');
+
+      box.className = `fixed bottom-5 right-5 z-50 max-w-sm w-full p-4 rounded-xl shadow-xl border flex items-center gap-3 transition-all duration-300 ${
+        isSuccess ? 'bg-slate-900 border-slate-800 text-white' : 'bg-rose-600 border-rose-500 text-white'
+      }`;
+      
+      icon.innerHTML = isSuccess 
+        ? `<div class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg></div>`
+        : `<div class="w-6 h-6 rounded-full bg-white/20 text-white flex items-center justify-center shrink-0"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></div>`;
+      
+      text.textContent = msg;
+      box.classList.remove('hidden');
+      setTimeout(() => box.classList.add('hidden'), 4500);
+    }
+
+    function filterTable(tbodyId, keyword) {
+      const filter = keyword.toLowerCase();
+      const rows = document.getElementById(tbodyId).getElementsByTagName('tr');
+      for (let row of rows) {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(filter) ? '' : 'none';
+      }
+    }
+
+    async function loadPengembalian() {
+      const tbody = document.getElementById('tbody-pengembalian');
+      tbody.innerHTML = '<tr><td colspan="6" class="py-10 text-center text-slate-400 text-xs">Sinkronisasi data...</td></tr>';
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getPengembalian`);
+        const json = await res.json();
+        tbody.innerHTML = '';
+        if (!json.data || json.data.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="py-10 text-center text-slate-400 text-xs">Belum ada pengajuan pengembalian dana.</td></tr>';
+          return;
+        }
+        json.data.forEach(row => {
+          const isSelesai = row.Status_Refund === 'Selesai';
+          const statusStyle = isSelesai 
+            ? 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20' 
+            : 'bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-600/20';
+          
+          const timHadir = row.Tim_Hadir || row.Alasan || '-';
+
+          let aksiColumn = '';
+          if (isAdmin) {
+            aksiColumn = `
+              <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                ${!isSelesai 
+                  ? `<button onclick="setujuiRefund('${row.ID_Refund}')" class="bg-slate-900 hover:bg-rose-600 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition">Selesaikan</button>` 
+                  : `<span class="text-xs text-slate-400">Tuntas</span>`}
+              </td>
+            `;
+          }
+
+          tbody.innerHTML += `
+            <tr class="hover:bg-slate-50/80 transition-colors">
+              <td class="py-3.5 px-4 font-mono text-xs font-bold text-rose-600 whitespace-nowrap">${row.ID_Refund}</td>
+              <td class="py-3.5 px-4 font-semibold text-slate-900">${row.Nama_Tim}</td>
+              <td class="py-3.5 px-4">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-700">
+                  ${timHadir}
+                </span>
+              </td>
+              <td class="py-3.5 px-4 text-xs font-mono text-slate-700">${row.No_Rekening}</td>
+              <td class="py-3.5 px-4 whitespace-nowrap">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${statusStyle}">
+                  ${row.Status_Refund}
+                </span>
+              </td>
+              ${aksiColumn}
+            </tr>
+          `;
+        });
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-10 text-center text-rose-500 text-xs">Gagal memuat data pengembalian. Periksa URL Apps Script.</td></tr>';
+      }
+    }
+
+    document.getElementById('form-pengembalian').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button');
+      const oriHTML = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<svg class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg><span>Mengirim...</span>`;
+
+      const payload = {
+        action: "addPengembalian",
+        nama_tim: document.getElementById('r-nama-tim').value,
+        tim_hadir: document.getElementById('r-tim-hadir').value,
+        no_rekening: document.getElementById('r-rekening').value
+      };
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        showAlert(json.message, json.status === 'success');
+        e.target.reset();
+        loadPengembalian();
+      } catch (err) {
+        showAlert("Gagal mengirim pengajuan refund.", false);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = oriHTML;
+      }
+    });
+
+    async function setujuiRefund(idRefund) {
+      if (!isAdmin) {
+        alert("Akses ditolak! Anda bukan admin.");
+        return;
+      }
+      if (!confirm(`Konfirmasi pengembalian dana untuk ${idRefund} telah selesai ditransfer?`)) return;
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: "updateStatusRefund",
+            id_refund: idRefund,
+            status_baru: "Selesai"
+          })
+        });
+        const json = await res.json();
+        showAlert(json.message, json.status === 'success');
+        loadPengembalian();
+      } catch (err) {
+        showAlert("Gagal memperbarui status.", false);
+      }
+    }
+
+    updateAdminUI();
+    populateTimHadir();
+    loadPengembalian();
+  </script>
+</body>
+</html>
